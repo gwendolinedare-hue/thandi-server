@@ -108,18 +108,29 @@
       myUsername = usernameInput.value.trim() || 'Guest';
       if (!room) return alert('Please enter a room code.');
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        isVideoOn = true; isAudioOn = true;
-        updateMediaButtons();
-        addVideoElement(myUsername, localStream, true);
-        removeEmptyState();
-        socket.emit('joinRoom', room);
-        myRoomId = room;
-        joinBtn.style.display = 'none'; leaveBtn.style.display = 'block';
-        roomIdInput.disabled = true; chatInput.disabled = false; sendMsgBtn.disabled = false;
-        addSystemMessage('Joined room: ' + room);
-        socket.emit('setUsername', myUsername);
-      } catch (err) { alert('Could not access camera/mic. Please check permissions.'); }
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          isVideoOn = true;
+          isAudioOn = true;
+          updateMediaButtons();
+          addVideoElement(myUsername, localStream, true);
+        } catch (mediaErr) {
+          console.log('No camera/mic — joining without video/audio');
+          isVideoOn = false;
+          isAudioOn = false;
+          updateMediaButtons();
+          addPlaceholderElement(myUsername);
+        }
+      } catch (err) {
+        console.error('Error:', err);
+      }
+      removeEmptyState();
+      socket.emit('joinRoom', room);
+      myRoomId = room;
+      joinBtn.style.display = 'none'; leaveBtn.style.display = 'block';
+      roomIdInput.disabled = true; chatInput.disabled = false; sendMsgBtn.disabled = false;
+      addSystemMessage('Joined room: ' + room);
+      socket.emit('setUsername', myUsername);
     }
     function leaveRoom() {
       for (let userId in peers) { peers[userId].close(); removeVideoElement(userId); delete peers[userId]; }
@@ -184,6 +195,15 @@
       const l = document.createElement('div'); l.className = 'video-label'; l.textContent = isLocal ? 'You' : userId;
       c.appendChild(v); c.appendChild(l); videoStage.appendChild(c);
     }
+    function addPlaceholderElement(userId) {
+      removeEmptyState(); let c = document.getElementById('video-' + userId); if (c) return;
+      c = document.createElement('div'); c.className = 'video-card'; c.id = 'video-' + userId;
+      const placeholder = document.createElement('div');
+      placeholder.style.cssText = 'width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--deep);color:var(--sage);font-size:1.2rem;';
+      placeholder.textContent = '📷 Camera off';
+      const l = document.createElement('div'); l.className = 'video-label'; l.textContent = 'You';
+      c.appendChild(placeholder); c.appendChild(l); videoStage.appendChild(c);
+    }
     function removeVideoElement(userId) {
       const c = document.getElementById('video-' + userId);
       if (c) { c.remove(); if (videoStage.children.length === 0) videoStage.innerHTML = '<div class="empty-state">No active connections.<br>Create or join a room to begin.</div>'; }
@@ -200,4 +220,9 @@
     function removeEmptyState() { const e = videoStage.querySelector('.empty-state'); if (e) e.remove(); }
     function updateMediaButtons() {
       toggleVideoBtn.textContent = 'Camera: ' + (isVideoOn ? 'On' : 'Off');
-      toggleAudioBtn.textContent
+      toggleAudioBtn.textContent = 'Mic: ' + (isAudioOn ? 'On' : 'Off');
+      toggleVideoBtn.classList.toggle('active', isVideoOn); toggleAudioBtn.classList.toggle('active', isAudioOn);
+    }
+  </script>
+</body>
+</html>
