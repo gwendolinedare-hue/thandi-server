@@ -44,17 +44,11 @@ io.on('connection', (socket) => {
   });
 
   socket.on('answer', (data) => {
-    socket.to(data.targetId).emit('answer', {
-      targetId: data.senderId,
-      answer: data.answer
-    });
+    socket.to(data.targetId).emit('answer', { answer: data.answer });
   });
 
   socket.on('iceCandidate', (data) => {
-    socket.to(data.targetId).emit('iceCandidate', {
-      targetId: data.senderId,
-      candidate: data.candidate
-    });
+    socket.to(data.targetId).emit('iceCandidate', { candidate: data.candidate });
   });
 
   socket.on('sendMessage', (data) => {
