@@ -39,7 +39,6 @@
 
     main { flex: 1; display: flex; height: 100%; }
 
-    /* LEFT PANEL: Controls & Chat */
     .sidebar {
       width: 320px;
       background: var(--deep);
@@ -80,7 +79,6 @@
     .msg.other { align-self: flex-start; background: rgba(255,255,255,0.1); color: var(--ivory); }
     .msg .sender { font-size: 0.7em; opacity: 0.7; margin-bottom: 2px; display: block; text-transform: uppercase; }
 
-    /* RIGHT PANEL: Video Grid */
     .video-stage {
       flex: 1;
       background: #000;
@@ -153,7 +151,6 @@
   </header>
 
   <main>
-    <!-- LEFT SIDEBAR: Controls & Chat -->
     <aside class="sidebar">
       <div class="sidebar-header">
         <h2>Controls</h2>
@@ -182,7 +179,6 @@
       </div>
     </aside>
 
-    <!-- RIGHT PANEL: Video Grid -->
     <section class="video-stage" id="video-stage">
       <div class="empty-state">No active connections.<br>Create or join a room to begin.</div>
     </section>
@@ -192,11 +188,9 @@
     &copy; 2024 THANDI. Secure, decentralized video.
   </footer>
 
-  <!-- Socket.io Client -->
   <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
   
   <script>
-    // --- Configuration ---
     const socket = io('/');
     const peers = {};
     let localStream = null;
@@ -205,7 +199,6 @@
     let isAudioOn = false;
     let myUsername = 'Guest';
 
-    // --- DOM Elements ---
     const joinBtn = document.getElementById('join-btn');
     const leaveBtn = document.getElementById('leave-btn');
     const roomIdInput = document.getElementById('room-id');
@@ -217,14 +210,12 @@
     const toggleVideoBtn = document.getElementById('toggle-video');
     const toggleAudioBtn = document.getElementById('toggle-audio');
 
-    // --- WebRTC Setup ---
     const config = {
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' }
       ]
     };
 
-    // --- Event Listeners ---
     joinBtn.addEventListener('click', joinRoom);
     leaveBtn.addEventListener('click', leaveRoom);
     toggleVideoBtn.addEventListener('click', toggleVideo);
@@ -234,11 +225,9 @@
       if (e.key === 'Enter') sendChatMessage();
     });
 
-    // --- Join Room ---
     async function joinRoom() {
       const room = roomIdInput.value.trim();
       myUsername = usernameInput.value.trim() || 'Guest';
-      
       if (!room) return alert('Please enter a room code.');
 
       try {
@@ -246,49 +235,37 @@
         isVideoOn = true;
         isAudioOn = true;
         updateMediaButtons();
-        
         addVideoElement(myUsername, localStream, true);
         removeEmptyState();
-        
         socket.emit('joinRoom', room);
         myRoomId = room;
-        
         joinBtn.style.display = 'none';
         leaveBtn.style.display = 'block';
         roomIdInput.disabled = true;
         chatInput.disabled = false;
         sendMsgBtn.disabled = false;
-        
         addSystemMessage('Joined room: ' + room);
-        
         socket.emit('setUsername', myUsername);
-        socket.emit('broadcastPresence', { room, userId: socket.id, username: myUsername });
-        
       } catch (err) {
         console.error('Error accessing media devices:', err);
         alert('Could not access camera/mic. Please check permissions.');
       }
     }
 
-    // --- Leave Room ---
     function leaveRoom() {
       for (let userId in peers) {
         peers[userId].close();
         removeVideoElement(userId);
         delete peers[userId];
       }
-
       if (localStream) {
         localStream.getTracks().forEach(track => track.stop());
         localStream = null;
       }
-
       const localVideo = document.getElementById('video-' + myUsername);
       if (localVideo) localVideo.remove();
-
       socket.emit('leaveRoom', myRoomId);
       myRoomId = null;
-
       joinBtn.style.display = 'block';
       leaveBtn.style.display = 'none';
       roomIdInput.disabled = false;
@@ -298,15 +275,12 @@
       isVideoOn = false;
       isAudioOn = false;
       updateMediaButtons();
-      
       if (videoStage.children.length === 0) {
         videoStage.innerHTML = '<div class="empty-state">No active connections.<br>Create or join a room to begin.</div>';
       }
-      
       addSystemMessage('Left the room.');
     }
 
-    // --- Toggle Video ---
     function toggleVideo() {
       if (!localStream) return;
       isVideoOn = !isVideoOn;
@@ -314,7 +288,6 @@
       updateMediaButtons();
     }
 
-    // --- Toggle Audio ---
     function toggleAudio() {
       if (!localStream) return;
       isAudioOn = !isAudioOn;
@@ -322,24 +295,13 @@
       updateMediaButtons();
     }
 
-    // --- Send Chat Message ---
     function sendChatMessage() {
       const text = chatInput.value.trim();
       if (!text || !myRoomId) return;
-
-      const data = {
-        room: myRoomId,
-        sender: myUsername,
-        text: text,
-        type: 'chat'
-      };
-
-      socket.emit('sendMessage', data);
+      socket.emit('sendMessage', { room: myRoomId, sender: myUsername, text: text });
       appendChatUI(myUsername, text, true);
       chatInput.value = '';
     }
-
-    // --- Socket.IO Handlers ---
 
     socket.on('userList', (users) => {
       users.forEach(user => {
@@ -362,25 +324,17 @@
       await peer.setRemoteDescription(new RTCSessionDescription(data.offer));
       const answer = await peer.createAnswer();
       await peer.setLocalDescription(answer);
-      
-      socket.emit('answer', {
-        targetId: data.senderId,
-        answer: answer
-      });
+      socket.emit('answer', { targetId: data.senderId, answer: answer });
     });
 
     socket.on('answer', async (data) => {
       const peer = peers[data.senderId];
-      if (peer) {
-        await peer.setRemoteDescription(new RTCSessionDescription(data.answer));
-      }
+      if (peer) await peer.setRemoteDescription(new RTCSessionDescription(data.answer));
     });
 
     socket.on('iceCandidate', async (data) => {
       const peer = peers[data.senderId];
-      if (peer) {
-        await peer.addIceCandidate(new RTCIceCandidate(data.candidate));
-      }
+      if (peer) await peer.addIceCandidate(new RTCIceCandidate(data.candidate));
     });
 
     socket.on('chatMessage', (data) => {
@@ -396,35 +350,23 @@
       }
     });
 
-    // --- WebRTC Logic ---
-
     async function createPeer(userId, username, isInitiator) {
       if (peers[userId]) return peers[userId];
-
       const peer = new RTCPeerConnection(config);
       peer.username = username;
-
       if (localStream) {
-        localStream.getTracks().forEach(track => {
-          peer.addTrack(track, localStream);
-        });
+        localStream.getTracks().forEach(track => peer.addTrack(track, localStream));
       }
-
       peer.ontrack = (event) => {
         const [track] = event.tracks;
         const remoteStream = new MediaStream([track]);
         addVideoElement(username || userId, remoteStream, false);
       };
-
       peer.onicecandidate = (event) => {
         if (event.candidate) {
-          socket.emit('iceCandidate', {
-            targetId: userId,
-            candidate: event.candidate
-          });
+          socket.emit('iceCandidate', { targetId: userId, candidate: event.candidate });
         }
       };
-
       peer.onconnectionstatechange = () => {
         if (peer.connectionState === 'connected') {
           addSystemMessage('Connected to ' + (username || userId));
@@ -433,50 +375,35 @@
           delete peers[userId];
         }
       };
-
       peers[userId] = peer;
-
       if (isInitiator) {
         try {
           const offer = await peer.createOffer();
           await peer.setLocalDescription(offer);
-          socket.emit('offer', {
-            targetId: userId,
-            offer: offer,
-            senderId: socket.id,
-            senderName: myUsername
-          });
+          socket.emit('offer', { targetId: userId, offer: offer, senderId: socket.id, senderName: myUsername });
         } catch (err) {
           console.error('Error creating offer:', err);
           delete peers[userId];
         }
       }
-
       return peer;
     }
 
-    // --- UI Helpers ---
-
     function addVideoElement(userId, stream, isLocal) {
       removeEmptyState();
-
       let container = document.getElementById('video-' + userId);
       if (container) return;
-
       container = document.createElement('div');
       container.className = 'video-card';
       container.id = 'video-' + userId;
-
       const video = document.createElement('video');
       video.srcObject = stream;
       video.autoplay = true;
       video.playsInline = true;
       if (isLocal) video.muted = true;
-
       const label = document.createElement('div');
       label.className = 'video-label';
       label.textContent = isLocal ? 'You' : userId;
-
       container.appendChild(video);
       container.appendChild(label);
       videoStage.appendChild(container);
@@ -518,18 +445,8 @@
     function updateMediaButtons() {
       toggleVideoBtn.textContent = 'Camera: ' + (isVideoOn ? 'On' : 'Off');
       toggleAudioBtn.textContent = 'Mic: ' + (isAudioOn ? 'On' : 'Off');
-      
-      if (isVideoOn) {
-        toggleVideoBtn.classList.add('active');
-      } else {
-        toggleVideoBtn.classList.remove('active');
-      }
-      
-      if (isAudioOn) {
-        toggleAudioBtn.classList.add('active');
-      } else {
-        toggleAudioBtn.classList.remove('active');
-      }
+      toggleVideoBtn.classList.toggle('active', isVideoOn);
+      toggleAudioBtn.classList.toggle('active', isAudioOn);
     }
   </script>
 </body>
