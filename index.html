@@ -145,13 +145,19 @@
       if (myRoomId && data.room === myRoomId && data.id !== socket.id) createPeer(data.id, data.username, true);
     });
     socket.on('offer', async (data) => {
-      const peer = createPeer(data.senderId, data.senderName, false);
+      const peer = await createPeer(data.senderId, data.senderName, false);
       await peer.setRemoteDescription(new RTCSessionDescription(data.offer));
       const answer = await peer.createAnswer(); await peer.setLocalDescription(answer);
       socket.emit('answer', { targetId: data.senderId, answer: answer });
     });
-    socket.on('answer', async (data) => { const peer = peers[data.senderId]; if (peer) await peer.setRemoteDescription(new RTCSessionDescription(data.answer)); });
-    socket.on('iceCandidate', async (data) => { const peer = peers[data.senderId]; if (peer) await peer.addIceCandidate(new RTCIceCandidate(data.candidate)); });
+    socket.on('answer', async (data) => {
+      const peer = peers[data.targetId];
+      if (peer) await peer.setRemoteDescription(new RTCSessionDescription(data.answer));
+    });
+    socket.on('iceCandidate', async (data) => {
+      const peer = peers[data.targetId];
+      if (peer) await peer.addIceCandidate(new RTCIceCandidate(data.candidate));
+    });
     socket.on('chatMessage', (data) => { appendChatUI(data.sender, data.text, false); });
     socket.on('userLeft', (data) => {
       addSystemMessage((data.username || data.id) + ' left the room.');
@@ -194,9 +200,4 @@
     function removeEmptyState() { const e = videoStage.querySelector('.empty-state'); if (e) e.remove(); }
     function updateMediaButtons() {
       toggleVideoBtn.textContent = 'Camera: ' + (isVideoOn ? 'On' : 'Off');
-      toggleAudioBtn.textContent = 'Mic: ' + (isAudioOn ? 'On' : 'Off');
-      toggleVideoBtn.classList.toggle('active', isVideoOn); toggleAudioBtn.classList.toggle('active', isAudioOn);
-    }
-  </script>
-</body>
-</html>
+      toggleAudioBtn.textContent
