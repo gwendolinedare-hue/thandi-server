@@ -8,148 +8,47 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --dark: #071711;
-      --deep: #0c261c;
-      --emerald: #153d2d;
-      --sage: #9ab8a8;
-      --gold: #c9a66b;
-      --gold-light: #e5cfa3;
-      --ivory: #f8f6f0;
-      --white: #fff;
-      --border: rgba(201,166,107,.4);
-    }
-
+    :root { --dark: #071711; --deep: #0c261c; --emerald: #153d2d; --sage: #9ab8a8; --gold: #c9a66b; --gold-light: #e5cfa3; --ivory: #f8f6f0; --white: #fff; --border: rgba(201,166,107,.4); }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--ivory); color: var(--dark); font-family: 'Plus Jakarta Sans', sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-    
     h1, h2, h3, h4 { font-family: 'Cormorant Garamond', serif; font-weight: 600; }
-
-    header {
-      background: var(--dark);
-      color: var(--ivory);
-      padding: 15px 30px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
+    header { background: var(--dark); color: var(--ivory); padding: 15px 30px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
     .logo { color: var(--ivory); font-size: 24px; font-family: 'Cormorant Garamond', serif; letter-spacing: 0.16em; text-decoration: none; }
-
     main { flex: 1; display: flex; height: 100%; }
-
-    .sidebar {
-      width: 320px;
-      background: var(--deep);
-      color: var(--ivory);
-      display: flex;
-      flex-direction: column;
-      border-right: 1px solid var(--border);
-    }
-
+    .sidebar { width: 320px; background: var(--deep); color: var(--ivory); display: flex; flex-direction: column; border-right: 1px solid var(--border); }
     .sidebar-header { padding: 20px; border-bottom: 1px solid var(--border); }
     .sidebar-header h2 { font-size: 20px; margin-bottom: 15px; color: var(--gold-light); }
-    
     .input-group { margin-bottom: 15px; }
     .input-group label { display: block; font-size: 11px; letter-spacing: 0.1em; color: var(--sage); margin-bottom: 5px; }
-    .input-group input {
-      width: 100%; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--ivory);
-      font-family: inherit; outline: none; transition: border-color 0.2s;
-    }
+    .input-group input { width: 100%; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--ivory); font-family: inherit; outline: none; transition: border-color 0.2s; }
     .input-group input:focus { border-color: var(--gold); }
-
-    .btn { 
-      width: 100%; padding: 10px; border: 1px solid var(--gold); background: var(--gold); color: var(--dark); 
-      font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: all 0.2s; margin-bottom: 10px;
-    }
-
+    .btn { width: 100%; padding: 10px; border: 1px solid var(--gold); background: var(--gold); color: var(--dark); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: all 0.2s; margin-bottom: 10px; }
     .btn:hover { background: var(--gold-light); }
     .btn-outline { background: transparent; border-color: var(--gold-light); color: var(--gold-light); }
     .btn-outline:hover { background: rgba(201, 166, 107, 0.1); }
     .btn-outline.active { background: var(--gold); color: var(--dark); }
-
     .chat-container { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
     .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     .chat-input-area { padding: 15px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
     .chat-input-area input { flex: 1; }
-
     .msg { max-width: 80%; padding: 8px 12px; border-radius: 4px; font-size: 0.9rem; line-height: 1.4; }
     .msg.mine { align-self: flex-end; background: var(--gold); color: var(--dark); }
     .msg.other { align-self: flex-start; background: rgba(255,255,255,0.1); color: var(--ivory); }
     .msg .sender { font-size: 0.7em; opacity: 0.7; margin-bottom: 2px; display: block; text-transform: uppercase; }
-
-    .video-stage {
-      flex: 1;
-      background: #000;
-      padding: 20px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      grid-template-rows: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 15px;
-      overflow-y: auto;
-    }
-
-    .video-card {
-      background: var(--deep);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 200px;
-    }
-
-    .video-card video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .video-label {
-      position: absolute;
-      bottom: 10px;
-      left: 10px;
-      background: rgba(0,0,0,0.6);
-      color: var(--ivory);
-      padding: 4px 8px;
-      font-size: 0.75rem;
-      border-radius: 2px;
-    }
-
-    .empty-state {
-      color: var(--sage);
-      font-weight: 300;
-      text-align: center;
-      justify-self: center;
-      align-self: center;
-    }
-
-    footer {
-      padding: 10px 20px;
-      background: var(--dark);
-      color: var(--sage);
-      font-size: 0.75rem;
-      text-align: center;
-      border-top: 1px solid var(--border);
-    }
-
-    @media (max-width: 850px) {
-      main { flex-direction: column; }
-      .sidebar { width: 100%; height: 40%; border-right: none; border-bottom: 1px solid var(--border); }
-      .video-stage { height: 60%; }
-    }
+    .video-stage { flex: 1; background: #000; padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); grid-template-rows: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; overflow-y: auto; }
+    .video-card { background: var(--deep); border: 1px solid var(--border); border-radius: 4px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 200px; }
+    .video-card video { width: 100%; height: 100%; object-fit: cover; }
+    .video-label { position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.6); color: var(--ivory); padding: 4px 8px; font-size: 0.75rem; border-radius: 2px; }
+    .empty-state { color: var(--sage); font-weight: 300; text-align: center; justify-self: center; align-self: center; }
+    footer { padding: 10px 20px; background: var(--dark); color: var(--sage); font-size: 0.75rem; text-align: center; border-top: 1px solid var(--border); }
+    @media (max-width: 850px) { main { flex-direction: column; } .sidebar { width: 100%; height: 40%; border-right: none; border-bottom: 1px solid var(--border); } .video-stage { height: 60%; } }
   </style>
 </head>
 <body>
-
   <header>
     <a href="#" class="logo">THANDI</a>
     <div style="font-size: 0.75rem; color: var(--sage);">P2P Meeting</div>
   </header>
-
   <main>
     <aside class="sidebar">
       <div class="sidebar-header">
@@ -167,7 +66,6 @@
         <button class="btn btn-outline" id="toggle-video">Camera: Off</button>
         <button class="btn btn-outline" id="toggle-audio">Mic: Off</button>
       </div>
-
       <div class="chat-container">
         <div class="chat-messages" id="chat-messages">
           <div class="msg other"><span class="sender">System</span> Welcome to THANDI. Enter a room code to start.</div>
@@ -178,27 +76,16 @@
         </div>
       </div>
     </aside>
-
     <section class="video-stage" id="video-stage">
       <div class="empty-state">No active connections.<br>Create or join a room to begin.</div>
     </section>
   </main>
-
-  <footer>
-    &copy; 2024 THANDI. Secure, decentralized video.
-  </footer>
-
+  <footer>&copy; 2024 THANDI. Secure, decentralized video.</footer>
   <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
-  
   <script>
-    const socket = io('/');
-    const peers = {};
-    let localStream = null;
-    let myRoomId = null;
-    let isVideoOn = false;
-    let isAudioOn = false;
-    let myUsername = 'Guest';
-
+    const socket = io('https://thandi-server.onrender.com/');
+    const peers = {}; let localStream = null; let myRoomId = null;
+    let isVideoOn = false, isAudioOn = false, myUsername = 'Guest';
     const joinBtn = document.getElementById('join-btn');
     const leaveBtn = document.getElementById('leave-btn');
     const roomIdInput = document.getElementById('room-id');
@@ -209,244 +96,106 @@
     const videoStage = document.getElementById('video-stage');
     const toggleVideoBtn = document.getElementById('toggle-video');
     const toggleAudioBtn = document.getElementById('toggle-audio');
-
-    const config = {
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' }
-      ]
-    };
-
+    const config = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
     joinBtn.addEventListener('click', joinRoom);
     leaveBtn.addEventListener('click', leaveRoom);
     toggleVideoBtn.addEventListener('click', toggleVideo);
     toggleAudioBtn.addEventListener('click', toggleAudio);
     sendMsgBtn.addEventListener('click', sendChatMessage);
-    chatInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') sendChatMessage();
-    });
-
+    chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendChatMessage(); });
     async function joinRoom() {
       const room = roomIdInput.value.trim();
       myUsername = usernameInput.value.trim() || 'Guest';
       if (!room) return alert('Please enter a room code.');
-
       try {
         localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        isVideoOn = true;
-        isAudioOn = true;
+        isVideoOn = true; isAudioOn = true;
         updateMediaButtons();
         addVideoElement(myUsername, localStream, true);
         removeEmptyState();
         socket.emit('joinRoom', room);
         myRoomId = room;
-        joinBtn.style.display = 'none';
-        leaveBtn.style.display = 'block';
-        roomIdInput.disabled = true;
-        chatInput.disabled = false;
-        sendMsgBtn.disabled = false;
+        joinBtn.style.display = 'none'; leaveBtn.style.display = 'block';
+        roomIdInput.disabled = true; chatInput.disabled = false; sendMsgBtn.disabled = false;
         addSystemMessage('Joined room: ' + room);
         socket.emit('setUsername', myUsername);
-      } catch (err) {
-        console.error('Error accessing media devices:', err);
-        alert('Could not access camera/mic. Please check permissions.');
-      }
+      } catch (err) { alert('Could not access camera/mic. Please check permissions.'); }
     }
-
     function leaveRoom() {
-      for (let userId in peers) {
-        peers[userId].close();
-        removeVideoElement(userId);
-        delete peers[userId];
-      }
-      if (localStream) {
-        localStream.getTracks().forEach(track => track.stop());
-        localStream = null;
-      }
-      const localVideo = document.getElementById('video-' + myUsername);
-      if (localVideo) localVideo.remove();
-      socket.emit('leaveRoom', myRoomId);
-      myRoomId = null;
-      joinBtn.style.display = 'block';
-      leaveBtn.style.display = 'none';
-      roomIdInput.disabled = false;
-      chatInput.disabled = true;
-      sendMsgBtn.disabled = true;
-      chatInput.value = '';
-      isVideoOn = false;
-      isAudioOn = false;
-      updateMediaButtons();
-      if (videoStage.children.length === 0) {
-        videoStage.innerHTML = '<div class="empty-state">No active connections.<br>Create or join a room to begin.</div>';
-      }
+      for (let userId in peers) { peers[userId].close(); removeVideoElement(userId); delete peers[userId]; }
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      const lv = document.getElementById('video-' + myUsername); if (lv) lv.remove();
+      socket.emit('leaveRoom', myRoomId); myRoomId = null;
+      joinBtn.style.display = 'block'; leaveBtn.style.display = 'none';
+      roomIdInput.disabled = false; chatInput.disabled = true; sendMsgBtn.disabled = true;
+      chatInput.value = ''; isVideoOn = false; isAudioOn = false; updateMediaButtons();
+      if (videoStage.children.length === 0) videoStage.innerHTML = '<div class="empty-state">No active connections.<br>Create or join a room to begin.</div>';
       addSystemMessage('Left the room.');
     }
-
-    function toggleVideo() {
-      if (!localStream) return;
-      isVideoOn = !isVideoOn;
-      localStream.getVideoTracks()[0].enabled = isVideoOn;
-      updateMediaButtons();
-    }
-
-    function toggleAudio() {
-      if (!localStream) return;
-      isAudioOn = !isAudioOn;
-      localStream.getAudioTracks()[0].enabled = isAudioOn;
-      updateMediaButtons();
-    }
-
+    function toggleVideo() { if (!localStream) return; isVideoOn = !isVideoOn; localStream.getVideoTracks()[0].enabled = isVideoOn; updateMediaButtons(); }
+    function toggleAudio() { if (!localStream) return; isAudioOn = !isAudioOn; localStream.getAudioTracks()[0].enabled = isAudioOn; updateMediaButtons(); }
     function sendChatMessage() {
-      const text = chatInput.value.trim();
-      if (!text || !myRoomId) return;
+      const text = chatInput.value.trim(); if (!text || !myRoomId) return;
       socket.emit('sendMessage', { room: myRoomId, sender: myUsername, text: text });
-      appendChatUI(myUsername, text, true);
-      chatInput.value = '';
+      appendChatUI(myUsername, text, true); chatInput.value = '';
     }
-
-    socket.on('userList', (users) => {
-      users.forEach(user => {
-        if (user.id !== socket.id) {
-          addSystemMessage(user.username + ' is already in the room.');
-          createPeer(user.id, user.username, true);
-        }
-      });
-    });
-
+    socket.on('userList', (users) => { users.forEach(u => { if (u.id !== socket.id) { addSystemMessage(u.username + ' is already in the room.'); createPeer(u.id, u.username, true); } }); });
     socket.on('userJoined', (data) => {
       addSystemMessage((data.username || data.id) + ' joined the room.');
-      if (myRoomId && data.room === myRoomId && data.id !== socket.id) {
-        createPeer(data.id, data.username, true);
-      }
+      if (myRoomId && data.room === myRoomId && data.id !== socket.id) createPeer(data.id, data.username, true);
     });
-
     socket.on('offer', async (data) => {
       const peer = createPeer(data.senderId, data.senderName, false);
       await peer.setRemoteDescription(new RTCSessionDescription(data.offer));
-      const answer = await peer.createAnswer();
-      await peer.setLocalDescription(answer);
+      const answer = await peer.createAnswer(); await peer.setLocalDescription(answer);
       socket.emit('answer', { targetId: data.senderId, answer: answer });
     });
-
-    socket.on('answer', async (data) => {
-      const peer = peers[data.senderId];
-      if (peer) await peer.setRemoteDescription(new RTCSessionDescription(data.answer));
-    });
-
-    socket.on('iceCandidate', async (data) => {
-      const peer = peers[data.senderId];
-      if (peer) await peer.addIceCandidate(new RTCIceCandidate(data.candidate));
-    });
-
-    socket.on('chatMessage', (data) => {
-      appendChatUI(data.sender, data.text, false);
-    });
-
+    socket.on('answer', async (data) => { const peer = peers[data.senderId]; if (peer) await peer.setRemoteDescription(new RTCSessionDescription(data.answer)); });
+    socket.on('iceCandidate', async (data) => { const peer = peers[data.senderId]; if (peer) await peer.addIceCandidate(new RTCIceCandidate(data.candidate)); });
+    socket.on('chatMessage', (data) => { appendChatUI(data.sender, data.text, false); });
     socket.on('userLeft', (data) => {
       addSystemMessage((data.username || data.id) + ' left the room.');
-      if (peers[data.id]) {
-        peers[data.id].close();
-        removeVideoElement(data.id);
-        delete peers[data.id];
-      }
+      if (peers[data.id]) { peers[data.id].close(); removeVideoElement(data.id); delete peers[data.id]; }
     });
-
     async function createPeer(userId, username, isInitiator) {
       if (peers[userId]) return peers[userId];
-      const peer = new RTCPeerConnection(config);
-      peer.username = username;
-      if (localStream) {
-        localStream.getTracks().forEach(track => peer.addTrack(track, localStream));
-      }
-      peer.ontrack = (event) => {
-        const [track] = event.tracks;
-        const remoteStream = new MediaStream([track]);
-        addVideoElement(username || userId, remoteStream, false);
-      };
-      peer.onicecandidate = (event) => {
-        if (event.candidate) {
-          socket.emit('iceCandidate', { targetId: userId, candidate: event.candidate });
-        }
-      };
+      const peer = new RTCPeerConnection(config); peer.username = username;
+      if (localStream) localStream.getTracks().forEach(t => peer.addTrack(t, localStream));
+      peer.ontrack = (event) => { const [track] = event.tracks; addVideoElement(username || userId, new MediaStream([track]), false); };
+      peer.onicecandidate = (event) => { if (event.candidate) socket.emit('iceCandidate', { targetId: userId, candidate: event.candidate }); };
       peer.onconnectionstatechange = () => {
-        if (peer.connectionState === 'connected') {
-          addSystemMessage('Connected to ' + (username || userId));
-        } else if (peer.connectionState === 'disconnected' || peer.connectionState === 'failed') {
-          removeVideoElement(userId);
-          delete peers[userId];
-        }
+        if (peer.connectionState === 'connected') addSystemMessage('Connected to ' + (username || userId));
+        else if (peer.connectionState === 'disconnected' || peer.connectionState === 'failed') { removeVideoElement(userId); delete peers[userId]; }
       };
       peers[userId] = peer;
-      if (isInitiator) {
-        try {
-          const offer = await peer.createOffer();
-          await peer.setLocalDescription(offer);
-          socket.emit('offer', { targetId: userId, offer: offer, senderId: socket.id, senderName: myUsername });
-        } catch (err) {
-          console.error('Error creating offer:', err);
-          delete peers[userId];
-        }
-      }
+      if (isInitiator) { try { const offer = await peer.createOffer(); await peer.setLocalDescription(offer); socket.emit('offer', { targetId: userId, offer: offer, senderId: socket.id, senderName: myUsername }); } catch (err) { console.error(err); delete peers[userId]; } }
       return peer;
     }
-
     function addVideoElement(userId, stream, isLocal) {
-      removeEmptyState();
-      let container = document.getElementById('video-' + userId);
-      if (container) return;
-      container = document.createElement('div');
-      container.className = 'video-card';
-      container.id = 'video-' + userId;
-      const video = document.createElement('video');
-      video.srcObject = stream;
-      video.autoplay = true;
-      video.playsInline = true;
-      if (isLocal) video.muted = true;
-      const label = document.createElement('div');
-      label.className = 'video-label';
-      label.textContent = isLocal ? 'You' : userId;
-      container.appendChild(video);
-      container.appendChild(label);
-      videoStage.appendChild(container);
+      removeEmptyState(); let c = document.getElementById('video-' + userId); if (c) return;
+      c = document.createElement('div'); c.className = 'video-card'; c.id = 'video-' + userId;
+      const v = document.createElement('video'); v.srcObject = stream; v.autoplay = true; v.playsInline = true; if (isLocal) v.muted = true;
+      const l = document.createElement('div'); l.className = 'video-label'; l.textContent = isLocal ? 'You' : userId;
+      c.appendChild(v); c.appendChild(l); videoStage.appendChild(c);
     }
-
     function removeVideoElement(userId) {
-      const container = document.getElementById('video-' + userId);
-      if (container) {
-        container.remove();
-        if (videoStage.children.length === 0) {
-          videoStage.innerHTML = '<div class="empty-state">No active connections.<br>Create or join a room to begin.</div>';
-        }
-      }
+      const c = document.getElementById('video-' + userId);
+      if (c) { c.remove(); if (videoStage.children.length === 0) videoStage.innerHTML = '<div class="empty-state">No active connections.<br>Create or join a room to begin.</div>'; }
     }
-
     function appendChatUI(sender, text, isMine) {
-      const msgDiv = document.createElement('div');
-      msgDiv.className = 'msg ' + (isMine ? 'mine' : 'other');
-      msgDiv.innerHTML = '<span class="sender">' + (isMine ? 'You' : sender) + '</span>' + text;
-      chatMessages.appendChild(msgDiv);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
+      const d = document.createElement('div'); d.className = 'msg ' + (isMine ? 'mine' : 'other');
+      d.innerHTML = '<span class="sender">' + (isMine ? 'You' : sender) + '</span>' + text;
+      chatMessages.appendChild(d); chatMessages.scrollTop = chatMessages.scrollHeight;
     }
-
     function addSystemMessage(text) {
-      const msgDiv = document.createElement('div');
-      msgDiv.className = 'msg other';
-      msgDiv.style.fontStyle = 'italic';
-      msgDiv.style.opacity = '0.7';
-      msgDiv.textContent = text;
-      chatMessages.appendChild(msgDiv);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
+      const d = document.createElement('div'); d.className = 'msg other'; d.style.fontStyle = 'italic'; d.style.opacity = '0.7'; d.textContent = text;
+      chatMessages.appendChild(d); chatMessages.scrollTop = chatMessages.scrollHeight;
     }
-
-    function removeEmptyState() {
-      const empty = videoStage.querySelector('.empty-state');
-      if (empty) empty.remove();
-    }
-
+    function removeEmptyState() { const e = videoStage.querySelector('.empty-state'); if (e) e.remove(); }
     function updateMediaButtons() {
       toggleVideoBtn.textContent = 'Camera: ' + (isVideoOn ? 'On' : 'Off');
       toggleAudioBtn.textContent = 'Mic: ' + (isAudioOn ? 'On' : 'Off');
-      toggleVideoBtn.classList.toggle('active', isVideoOn);
-      toggleAudioBtn.classList.toggle('active', isAudioOn);
+      toggleVideoBtn.classList.toggle('active', isVideoOn); toggleAudioBtn.classList.toggle('active', isAudioOn);
     }
   </script>
 </body>
