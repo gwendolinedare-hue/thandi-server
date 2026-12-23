@@ -7,7 +7,7 @@ const path = require('path');
 
 app.use(express.static(path.join(__dirname)));
 
-const userRooms = {};
+const userRooms = {}; 
 
 io.on('connection', (socket) => {
   console.log('User connected:', socket.id);
