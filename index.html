@@ -7,222 +7,417 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    :root { --dark: #071711; --deep: #0c261c; --emerald: #153d2d; --sage: #9ab8a8; --gold: #c9a66b; --gold-light: #e5cfa3; --ivory: #f8f6f0; --white: #fff; --border: rgba(201,166,107,.4); }
+    :root {
+      --dark: #071711;
+      --deep: #0c261c;
+      --emerald: #153d2d;
+      --sage: #9ab8a8;
+      --gold: #c9a66b;
+      --gold-light: #e5cfa3;
+      --ivory: #f8f6f0;
+      --white: #fff;
+      --border: rgba(201,166,107,.4);
+      --danger: #e74c3c;
+      --success: #27ae60;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--ivory); color: var(--dark); font-family: 'Plus Jakarta Sans', sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     h1, h2, h3, h4 { font-family: 'Cormorant Garamond', serif; font-weight: 600; }
-    header { background: var(--dark); color: var(--ivory); padding: 15px 30px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    header { background: var(--dark); color: var(--ivory); padding: 12px 30px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 15px; }
     .logo { color: var(--ivory); font-size: 24px; font-family: 'Cormorant Garamond', serif; letter-spacing: 0.16em; text-decoration: none; }
-    main { flex: 1; display: flex; height: 100%; }
-    .sidebar { width: 320px; background: var(--deep); color: var(--ivory); display: flex; flex-direction: column; border-right: 1px solid var(--border); }
-    .sidebar-header { padding: 20px; border-bottom: 1px solid var(--border); }
-    .sidebar-header h2 { font-size: 20px; margin-bottom: 15px; color: var(--gold-light); }
-    .input-group { margin-bottom: 15px; }
-    .input-group label { display: block; font-size: 11px; letter-spacing: 0.1em; color: var(--sage); margin-bottom: 5px; }
-    .input-group input { width: 100%; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--ivory); font-family: inherit; outline: none; transition: border-color 0.2s; }
-    .input-group input:focus { border-color: var(--gold); }
-    .btn { width: 100%; padding: 10px; border: 1px solid var(--gold); background: var(--gold); color: var(--dark); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: all 0.2s; margin-bottom: 10px; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .header-right .room-badge { background: var(--emerald); color: var(--gold-light); padding: 4px 12px; border-radius: 4px; font-size: 0.75rem; letter-spacing: 0.05em; }
+    .header-right .room-badge code { font-family: monospace; margin-left: 6px; color: var(--gold); }
+    .header-btn { background: transparent; border: 1px solid var(--border); color: var(--sage); padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-family: inherit; transition: all 0.2s; }
+    .header-btn:hover { border-color: var(--gold); color: var(--gold); }
+    main { flex: 1; display: flex; height: 100%; overflow: hidden; }
+    .sidebar { width: 340px; background: var(--deep); color: var(--ivory); display: flex; flex-direction: column; border-right: 1px solid var(--border); overflow: hidden; flex-shrink: 0; }
+    .tab-bar { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .tab-bar button { flex: 1; padding: 10px 6px; background: transparent; border: none; color: var(--sage); cursor: pointer; font-family: inherit; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; transition: all 0.2s; position: relative; }
+    .tab-bar button:hover { color: var(--gold-light); }
+    .tab-bar button.active { color: var(--gold-light); }
+    .tab-bar button.active::after { content: ''; position: absolute; bottom: 0; left: 10%; right: 10%; height: 2px; background: var(--gold); }
+    .tab-bar button .tab-icon { display: block; font-size: 1rem; margin-bottom: 2px; }
+    .tab-content { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+    .tab-content.active { display: flex; }
+    .sidebar-header { padding: 15px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .sidebar-header h2 { font-size: 18px; margin-bottom: 12px; color: var(--gold-light); }
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 10px; letter-spacing: 0.1em; color: var(--sage); margin-bottom: 4px; text-transform: uppercase; }
+    .input-group input, .input-group select { width: 100%; padding: 9px 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--ivory); font-family: inherit; outline: none; transition: border-color 0.2s; border-radius: 3px; }
+    .input-group input:focus, .input-group select:focus { border-color: var(--gold); }
+    .btn { width: 100%; padding: 10px; border: 1px solid var(--gold); background: var(--gold); color: var(--dark); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: all 0.2s; font-family: inherit; font-size: 0.8rem; border-radius: 3px; }
     .btn:hover { background: var(--gold-light); }
     .btn-outline { background: transparent; border-color: var(--gold-light); color: var(--gold-light); }
     .btn-outline:hover { background: rgba(201, 166, 107, 0.1); }
     .btn-outline.active { background: var(--gold); color: var(--dark); }
+    .btn-small { width: auto; padding: 6px 12px; font-size: 0.75rem; display: inline-block; margin-right: 5px; margin-bottom: 5px; }
+    .btn-danger { border-color: var(--danger); background: var(--danger); color: white; }
+    .btn-danger:hover { background: #c0392b; }
+    .btn-success { border-color: var(--success); background: var(--success); color: white; }
+    .btn-success:hover { background: #1e8449; }
+
+    /* Chat */
     .chat-container { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-    .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    .chat-input-area { padding: 15px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
-    .chat-input-area input { flex: 1; }
-    .msg { max-width: 80%; padding: 8px 12px; border-radius: 4px; font-size: 0.9rem; line-height: 1.4; }
+    .chat-messages { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .chat-input-area { padding: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-shrink: 0; }
+    .chat-input-area input { flex: 1; padding: 9px 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--ivory); font-family: inherit; outline: none; border-radius: 3px; }
+    .chat-input-area input:focus { border-color: var(--gold); }
+    .msg { max-width: 85%; padding: 7px 12px; border-radius: 4px; font-size: 0.85rem; line-height: 1.4; word-break: break-word; }
     .msg.mine { align-self: flex-end; background: var(--gold); color: var(--dark); }
-    .msg.other { align-self: flex-start; background: rgba(255,255,255,0.1); color: var(--ivory); }
-    .msg .sender { font-size: 0.7em; opacity: 0.7; margin-bottom: 2px; display: block; text-transform: uppercase; }
-    .video-stage { flex: 1; background: #000; padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); grid-template-rows: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; overflow-y: auto; }
-    .video-card { background: var(--deep); border: 1px solid var(--border); border-radius: 4px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 200px; }
+    .msg.other { align-self: flex-start; background: rgba(255,255,255,0.08); color: var(--ivory); }
+    .msg .sender { font-size: 0.65em; opacity: 0.7; margin-bottom: 2px; display: block; text-transform: uppercase; letter-spacing: 0.05em; }
+    .msg.system { align-self: center; background: transparent; color: var(--sage); font-size: 0.75rem; font-style: italic; text-align: center; max-width: 100%; }
+    .msg .file-attachment { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.15); padding: 6px 10px; border-radius: 4px; margin-top: 4px; cursor: pointer; font-size: 0.8rem; }
+    .msg .file-attachment:hover { background: rgba(0,0,0,0.25); }
+    .msg.ai-summary { background: rgba(201,166,107,0.15); border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; }
+    .msg.ai-summary .ai-badge { font-size: 0.65rem; color: var(--gold); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+
+    /* Video Stage */
+    .video-stage { flex: 1; background: #111; padding: 15px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); grid-template-rows: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; overflow-y: auto; align-content: center; }
+    .video-card { background: var(--deep); border: 1px solid var(--border); border-radius: 6px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 180px; }
     .video-card video { width: 100%; height: 100%; object-fit: cover; }
-    .video-label { position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,0.6); color: var(--ivory); padding: 4px 8px; font-size: 0.75rem; border-radius: 2px; }
+    .video-card .video-label { position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.7); color: var(--ivory); padding: 3px 8px; font-size: 0.7rem; border-radius: 3px; }
+    .video-card .video-status { position: absolute; top: 8px; right: 8px; font-size: 0.9rem; }
+    .video-card .screen-share-overlay { position: absolute; top: 8px; left: 8px; background: var(--gold); color: var(--dark); padding: 3px 8px; font-size: 0.65rem; font-weight: 700; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
     .empty-state { color: var(--sage); font-weight: 300; text-align: center; justify-self: center; align-self: center; }
-    footer { padding: 10px 20px; background: var(--dark); color: var(--sage); font-size: 0.75rem; text-align: center; border-top: 1px solid var(--border); }
-    @media (max-width: 850px) { main { flex-direction: column; } .sidebar { width: 100%; height: 40%; border-right: none; border-bottom: 1px solid var(--border); } .video-stage { height: 60%; } }
+    .empty-state h3 { font-size: 1.2rem; margin-bottom: 8px; }
+    .empty-state p { font-size: 0.85rem; }
+
+    /* Whiteboard */
+    .whiteboard-container { flex: 1; position: relative; background: #fff; }
+    .whiteboard-container canvas { width: 100%; height: 100%; cursor: crosshair; }
+    .whiteboard-tools { position: absolute; top: 10px; left: 10px; background: var(--dark); padding: 8px; border-radius: 6px; display: flex; gap: 4px; flex-wrap: wrap; max-width: 220px; }
+    .whiteboard-tools button { width: 30px; height: 30px; border: 1px solid var(--border); background: var(--deep); color: var(--ivory); cursor: pointer; border-radius: 4px; font-size: 0.85rem; transition: all 0.2s; }
+    .whiteboard-tools button:hover { border-color: var(--gold); }
+    .whiteboard-tools button.active { background: var(--gold); color: var(--dark); }
+    .whiteboard-tools input[type="color"] { width: 30px; height: 30px; border: 1px solid var(--border); cursor: pointer; background: transparent; border-radius: 4px; padding: 2px; }
+    .whiteboard-tools input[type="range"] { width: 50px; accent-color: var(--gold); }
+    .whiteboard-tools .separator { width: 1px; background: var(--border); margin: 0 4px; }
+    .whiteboard-info { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.7); color: var(--ivory); padding: 4px 10px; border-radius: 4px; font-size: 0.7rem; }
+
+    /* Breakout Rooms */
+    .breakout-section { padding: 15px; overflow-y: auto; flex: 1; }
+    .breakout-section h3 { font-size: 13px; color: var(--gold-light); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .user-list, .room-list { display: flex; flex-direction: column; gap: 6px; }
+    .user-item, .room-item { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 4px; padding: 8px 10px; }
+    .user-item .user-name { font-size: 0.85rem; color: var(--ivory); }
+    .user-item .user-room { font-size: 0.7rem; color: var(--sage); }
+    .user-item .user-actions { display: flex; gap: 4px; margin-top: 4px; }
+    .room-item .room-name { font-weight: 600; color: var(--ivory); margin-bottom: 4px; font-size: 0.85rem; }
+    .room-item .room-members { font-size: 0.75rem; color: var(--sage); }
+    .room-item .room-actions { margin-top: 6px; display: flex; gap: 5px; }
+    .room-item .room-code { font-family: monospace; color: var(--gold); font-size: 0.8rem; }
+    .drag-over { background: rgba(201,166,107,0.15) !important; border: 2px dashed var(--gold) !important; }
+
+    /* AI Assistant */
+    .ai-assistant { padding: 15px; overflow-y: auto; flex: 1; }
+    .ai-section { margin-bottom: 15px; }
+    .ai-section h3 { font-size: 12px; color: var(--gold); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .ai-section h3::before { content: '🤖'; }
+    .ai-content { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 6px; padding: 12px; font-size: 0.8rem; line-height: 1.5; color: var(--ivory); }
+    .ai-content ul { padding-left: 16px; margin: 6px 0; }
+    .ai-content li { margin-bottom: 4px; }
+    .ai-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .ai-actions .btn { width: auto; padding: 6px 12px; font-size: 0.7rem; }
+    .ai-recording { background: rgba(231,76,60,0.2); border-color: var(--danger); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    /* QR Code */
+    .qr-section { padding: 20px; text-align: center; overflow-y: auto; }
+    .qr-section h3 { color: var(--gold-light); margin-bottom: 15px; }
+    #qrcode { display: inline-block; padding: 15px; background: white; border-radius: 8px; }
+    #qrcode img { display: block; }
+    .qr-info { margin-top: 15px; font-size: 0.8rem; color: var(--sage); }
+    .qr-info strong { color: var(--gold); }
+
+    /* Modal */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: var(--deep); border: 1px solid var(--border); border-radius: 8px; padding: 25px; max-width: 420px; width: 90%; color: var(--ivory); }
+    .modal h2 { color: var(--gold-light); margin-bottom: 12px; font-size: 1.2rem; }
+    .modal p { margin-bottom: 12px; color: var(--sage); font-size: 0.85rem; line-height: 1.5; }
+    .modal .input-group { margin-bottom: 12px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 15px; }
+    .modal-actions .btn { flex: 1; }
+
+    /* Notification Toast */
+    .toast-container { position: fixed; top: 70px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; }
+    .toast { background: var(--dark); border: 1px solid var(--border); color: var(--ivory); padding: 10px 16px; border-radius: 6px; font-size: 0.8rem; animation: slideIn 0.3s ease; max-width: 300px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    .toast.success { border-color: var(--success); }
+    .toast.error { border-color: var(--danger); }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* Responsive */
+    @media (max-width: 850px) {
+      main { flex-direction: column; }
+      .sidebar { width: 100%; height: 45%; border-right: none; border-bottom: 1px solid var(--border); }
+      .video-stage { height: 55%; }
+      .tab-bar button { font-size: 0.6rem; padding: 8px 4px; }
+      .tab-bar button .tab-icon { font-size: 0.85rem; }
+      header { padding: 10px 15px; }
+      .logo { font-size: 20px; }
+      .header-right .room-badge code { display: none; }
+    }
+    @media (max-width: 480px) {
+      .video-stage { grid-template-columns: 1fr; }
+      .whiteboard-tools { max-width: 180px; }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+    /* Drag overlay */
+    .drop-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(12,38,28,0.85); z-index: 3000; align-items: center; justify-content: center; flex-direction: column; }
+    .drop-overlay.active { display: flex; }
+    .drop-overlay .drop-icon { font-size: 3rem; margin-bottom: 15px; }
+    .drop-overlay p { color: var(--ivory); font-size: 1.1rem; }
   </style>
 </head>
 <body>
   <header>
     <a href="#" class="logo">THANDI</a>
-    <div style="font-size: 0.75rem; color: var(--sage);">P2P Meeting</div>
+    <div class="header-right" id="header-right" style="display:none;">
+      <span class="room-badge">Room: <code id="header-room-code"></code></span>
+      <span style="font-size:0.75rem;color:var(--sage);" id="header-participants"></span>
+      <button class="header-btn" id="btn-qr" title="Share QR Code">📱 QR</button>
+      <button class="header-btn" id="btn-share-link" title="Copy Room Link">🔗 Copy Link</button>
+    </div>
   </header>
+
   <main>
     <aside class="sidebar">
-      <div class="sidebar-header">
-        <h2>Controls</h2>
-        <div class="input-group">
-          <label>Your Name</label>
-          <input type="text" id="username" placeholder="e.g. Amina" value="Guest">
-        </div>
-        <div class="input-group">
-          <label>Room Code</label>
-          <input type="text" id="room-id" placeholder="Create or join a room">
-        </div>
-        <button class="btn" id="join-btn">Join Room</button>
-        <button class="btn btn-outline" id="leave-btn" style="display:none;">Leave Room</button>
-        <button class="btn btn-outline" id="toggle-video">Camera: Off</button>
-        <button class="btn btn-outline" id="toggle-audio">Mic: Off</button>
+      <div class="tab-bar">
+        <button class="active" data-tab="controls"><span class="tab-icon">⚙️</span>Controls</button>
+        <button data-tab="chat"><span class="tab-icon">💬</span>Chat</button>
+        <button data-tab="whiteboard"><span class="tab-icon">📝</span>Board</button>
+        <button data-tab="breakout"><span class="tab-icon">👥</span>Breakout</button>
+        <button data-tab="ai"><span class="tab-icon">🤖</span>AI</button>
+        <button data-tab="qr"><span class="tab-icon">📱</span>QR</button>
       </div>
-      <div class="chat-container">
-        <div class="chat-messages" id="chat-messages">
-          <div class="msg other"><span class="sender">System</span> Welcome to THANDI. Enter a room code to start.</div>
+
+      <!-- CONTROLS TAB -->
+      <div class="tab-content active" id="tab-controls">
+        <div class="sidebar-header">
+          <h2>Controls</h2>
+          <div class="input-group">
+            <label>Your Name</label>
+            <input type="text" id="username" placeholder="e.g. Amina" value="Guest">
+          </div>
+          <div class="input-group">
+            <label>Room Code</label>
+            <input type="text" id="room-id" placeholder="Create or join a room">
+          </div>
+          <div class="input-group">
+            <label>Room Password (optional)</label>
+            <input type="password" id="room-password" placeholder="Leave empty for public room">
+          </div>
+          <button class="btn" id="join-btn">Join Room</button>
+          <button class="btn btn-outline" id="leave-btn" style="display:none;">Leave Room</button>
+          <button class="btn btn-outline" id="toggle-video">📷 Camera: Off</button>
+          <button class="btn btn-outline" id="toggle-audio">🎙️ Mic: Off</button>
+          <button class="btn btn-outline" id="toggle-screen">🖥️ Screen: Off</button>
         </div>
-        <div class="chat-input-area">
-          <input type="text" id="chat-input" placeholder="Type a message..." disabled>
-          <button class="btn" id="send-msg" style="width: auto; margin:0;" disabled>Send</button>
+        <div style="padding:15px;flex:1;overflow-y:auto;">
+          <h3 style="font-size:12px;color:var(--gold-light);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">Participants</h3>
+          <div class="user-list" id="participants-list"></div>
+        </div>
+      </div>
+
+      <!-- CHAT TAB -->
+      <div class="tab-content" id="tab-chat">
+        <div class="chat-container" id="chat-container">
+          <div class="chat-messages" id="chat-messages">
+            <div class="msg system">Welcome to THANDI. Enter a room code to start.</div>
+          </div>
+          <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Type a message..." disabled>
+            <button class="btn" id="send-msg" style="width:auto;margin:0;" disabled>Send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- WHITEBOARD TAB -->
+      <div class="tab-content" id="tab-whiteboard">
+        <div class="whiteboard-container" id="whiteboard-container">
+          <canvas id="whiteboard-canvas"></canvas>
+          <div class="whiteboard-tools" id="whiteboard-tools" style="display:none;">
+            <button class="active" data-tool="pen" title="Pen">✏️</button>
+            <button data-tool="eraser" title="Eraser">🧹</button>
+            <button data-tool="line" title="Line">📏</button>
+            <button data-tool="rect" title="Rectangle">⬜</button>
+            <input type="color" id="wb-color" value="#071711" title="Color">
+            <input type="range" id="wb-size" min="1" max="30" value="3" title="Size">
+            <div class="separator"></div>
+            <button data-action="undo" title="Undo">↩️</button>
+            <button data-action="redo" title="Redo">↪️</button>
+            <button data-action="clear" title="Clear All">🗑️</button>
+          </div>
+          <div class="whiteboard-info" id="wb-info" style="display:none;">Collaborative Whiteboard</div>
+        </div>
+      </div>
+
+      <!-- BREAKOUT ROOMS TAB -->
+      <div class="tab-content" id="tab-breakout">
+        <div class="breakout-section">
+          <h3>Main Room</h3>
+          <div class="user-list" id="main-room-users"></div>
+          <hr style="border-color:var(--border);margin:15px 0;">
+          <h3>Create Breakout Room</h3>
+          <div class="input-group">
+            <input type="text" id="breakout-name" placeholder="Room name (e.g. Group A)">
+          </div>
+          <div class="input-group">
+            <label>Max Participants</label>
+            <select id="breakout-max">
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4" selected>4</option>
+              <option value="6">6</option>
+              <option value="8">8</option>
+            </select>
+          </div>
+          <button class="btn" id="create-breakout">Create Room</button>
+          <hr style="border-color:var(--border);margin:15px 0;">
+          <h3>Active Breakout Rooms</h3>
+          <div class="room-list" id="breakout-rooms-list">
+            <div class="msg system" style="font-style:normal;">No breakout rooms created yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI ASSISTANT TAB -->
+      <div class="tab-content" id="tab-ai">
+        <div class="ai-assistant">
+          <div class="ai-section">
+            <h3>Meeting Assistant</h3>
+            <div class="ai-content" id="ai-meeting-info">
+              <p style="color:var(--sage);font-style:italic;">Join a room to start the meeting assistant.</p>
+            </div>
+            <div class="ai-actions">
+              <button class="btn btn-outline" id="ai-start-recording" disabled>🔴 Start Recording</button>
+              <button class="btn btn-outline" id="ai-stop-recording" style="display:none;">⏹️ Stop &amp; Summarize</button>
+            </div>
+          </div>
+          <div class="ai-section">
+            <h3>Action Items</h3>
+            <div class="ai-content" id="ai-action-items">
+              <p style="color:var(--sage);font-style:italic;">No action items yet.</p>
+            </div>
+          </div>
+          <div class="ai-section">
+            <h3>Meeting Summary</h3>
+            <div class="ai-content" id="ai-summary">
+              <p style="color:var(--sage);font-style:italic;">Summary will appear here after meeting ends.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR CODE TAB -->
+      <div class="tab-content" id="tab-qr">
+        <div class="qr-section">
+          <h3>Share This Room</h3>
+          <div id="qrcode"></div>
+          <div class="qr-info">
+            <p>Room Code: <strong id="qr-room-code">—</strong></p>
+            <p style="margin-top:8px;">Scan with your phone or copy the link to share.</p>
+          </div>
+          <button class="btn" id="qr-copy-link" style="margin-top:15px;">📋 Copy Room Link</button>
         </div>
       </div>
     </aside>
+
+    <!-- RIGHT PANEL: Video Grid -->
     <section class="video-stage" id="video-stage">
-      <div class="empty-state">No active connections.<br>Create or join a room to begin.</div>
+      <div class="empty-state">
+        <h3>Welcome to THANDI</h3>
+        <p>Enter a room code above to start a P2P video chat.<br>Features: whiteboard, breakout rooms, screen sharing, and AI assistant.</p>
+      </div>
     </section>
   </main>
-  <footer>&copy; 2024 THANDI. Secure, decentralized video.</footer>
-  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+
+  <footer>
+    &copy; 2024 THANDI. Secure, decentralized video.
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <h2 id="modal-title">Join Breakout Room</h2>
+      <p id="modal-message"></p>
+      <div id="modal-body"></div>
+      <div class="modal-actions">
+        <button class="btn" id="modal-confirm">Confirm</button>
+        <button class="btn btn-outline" id="modal-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drop Overlay for file sharing -->
+  <div class="drop-overlay" id="drop-overlay">
+    <div class="drop-icon">📁</div>
+    <p>Drop files to share</p>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
   <script>
+    // ==================== STATE ====================
     const socket = io('https://thandi-server.onrender.com/');
-    const peers = {}; let localStream = null; let myRoomId = null;
-    let isVideoOn = false, isAudioOn = false, myUsername = 'Guest';
-    const joinBtn = document.getElementById('join-btn');
-    const leaveBtn = document.getElementById('leave-btn');
-    const roomIdInput = document.getElementById('room-id');
-    const usernameInput = document.getElementById('username');
-    const chatInput = document.getElementById('chat-input');
-    const sendMsgBtn = document.getElementById('send-msg');
-    const chatMessages = document.getElementById('chat-messages');
-    const videoStage = document.getElementById('video-stage');
-    const toggleVideoBtn = document.getElementById('toggle-video');
-    const toggleAudioBtn = document.getElementById('toggle-audio');
-    const config = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
-    joinBtn.addEventListener('click', joinRoom);
-    leaveBtn.addEventListener('click', leaveRoom);
-    toggleVideoBtn.addEventListener('click', toggleVideo);
-    toggleAudioBtn.addEventListener('click', toggleAudio);
-    sendMsgBtn.addEventListener('click', sendChatMessage);
-    chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendChatMessage(); });
-    async function joinRoom() {
-      const room = roomIdInput.value.trim();
-      myUsername = usernameInput.value.trim() || 'Guest';
-      if (!room) return alert('Please enter a room code.');
-      try {
-        try {
-          localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-          isVideoOn = true;
-          isAudioOn = true;
-          updateMediaButtons();
-          addVideoElement(myUsername, localStream, true);
-        } catch (mediaErr) {
-          console.log('No camera/mic — joining without video/audio');
-          isVideoOn = false;
-          isAudioOn = false;
-          updateMediaButtons();
-          addPlaceholderElement(myUsername);
-        }
-      } catch (err) {
-        console.error('Error:', err);
-      }
-      removeEmptyState();
-      socket.emit('joinRoom', room);
-      myRoomId = room;
-      joinBtn.style.display = 'none'; leaveBtn.style.display = 'block';
-      roomIdInput.disabled = true; chatInput.disabled = false; sendMsgBtn.disabled = false;
-      addSystemMessage('Joined room: ' + room);
-      socket.emit('setUsername', myUsername);
-    }
-    function leaveRoom() {
-      for (let userId in peers) { peers[userId].close(); removeVideoElement(userId); delete peers[userId]; }
-      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-      const lv = document.getElementById('video-' + myUsername); if (lv) lv.remove();
-      socket.emit('leaveRoom', myRoomId); myRoomId = null;
-      joinBtn.style.display = 'block'; leaveBtn.style.display = 'none';
-      roomIdInput.disabled = false; chatInput.disabled = true; sendMsgBtn.disabled = true;
-      chatInput.value = ''; isVideoOn = false; isAudioOn = false; updateMediaButtons();
-      if (videoStage.children.length === 0) videoStage.innerHTML = '<div class="empty-state">No active connections.<br>Create or join a room to begin.</div>';
-      addSystemMessage('Left the room.');
-    }
-    function toggleVideo() { if (!localStream) return; isVideoOn = !isVideoOn; localStream.getVideoTracks()[0].enabled = isVideoOn; updateMediaButtons(); }
-    function toggleAudio() { if (!localStream) return; isAudioOn = !isAudioOn; localStream.getAudioTracks()[0].enabled = isAudioOn; updateMediaButtons(); }
-    function sendChatMessage() {
-      const text = chatInput.value.trim(); if (!text || !myRoomId) return;
-      socket.emit('sendMessage', { room: myRoomId, sender: myUsername, text: text });
-      appendChatUI(myUsername, text, true); chatInput.value = '';
-    }
-    socket.on('userList', (users) => { users.forEach(u => { if (u.id !== socket.id) { addSystemMessage(u.username + ' is already in the room.'); createPeer(u.id, u.username, true); } }); });
-    socket.on('userJoined', (data) => {
-      addSystemMessage((data.username || data.id) + ' joined the room.');
-      if (myRoomId && data.room === myRoomId && data.id !== socket.id) createPeer(data.id, data.username, true);
+    const peers = {};
+    let localStream = null;
+    let screenStream = null;
+    let myRoomId = null;
+    let myBreakoutRoom = null;
+    let isVideoOn = false;
+    let isAudioOn = false;
+    let isScreenOn = false;
+    let myUsername = 'Guest';
+    let myPassword = '';
+    let participants = [];
+    let breakoutRooms = {};
+    let wbCanvas, wbCtx, wbDrawing = false, wbTool = 'pen', wbColor = '#071711', wbSize = 3;
+    let wbStrokeHistory = [];
+    let wbRedoStack = [];
+    let wbStartX = 0, wbStartY = 0;
+    let aiRecording = false;
+    let aiMessages = [];
+    let aiStartTime = null;
+    let aiActionItems = [];
+    let modalCallback = null;
+    let dragCounter = 0;
+
+    // ==================== ELEMENTS ====================
+    const $ = id => document.getElementById(id);
+    const videoStage = $('video-stage');
+    const chatMessages = $('chat-messages');
+    const chatInput = $('chat-input');
+    const participantsList = $('participants-list');
+    const mainRoomUsers = $('main-room-users');
+    const breakoutRoomsList = $('breakout-rooms-list');
+    const wbTools = $('whiteboard-tools');
+    const wbInfo = $('wb-info');
+
+    // ==================== TABS ====================
+    document.querySelectorAll('.tab-bar button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-bar button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'qr' && myRoomId) updateQR();
+        if (btn.dataset.tab === 'whiteboard' && myRoomId) initWhiteboard();
+      });
     });
-    socket.on('offer', async (data) => {
-      const peer = await createPeer(data.senderId, data.senderName, false);
-      await peer.setRemoteDescription(new RTCSessionDescription(data.offer));
-      const answer = await peer.createAnswer(); await peer.setLocalDescription(answer);
-      socket.emit('answer', { targetId: data.senderId, answer: answer });
-    });
-    socket.on('answer', async (data) => {
-      const peer = peers[data.targetId];
-      if (peer) await peer.setRemoteDescription(new RTCSessionDescription(data.answer));
-    });
-    socket.on('iceCandidate', async (data) => {
-      const peer = peers[data.targetId];
-      if (peer) await peer.addIceCandidate(new RTCIceCandidate(data.candidate));
-    });
-    socket.on('chatMessage', (data) => { appendChatUI(data.sender, data.text, false); });
-    socket.on('userLeft', (data) => {
-      addSystemMessage((data.username || data.id) + ' left the room.');
-      if (peers[data.id]) { peers[data.id].close(); removeVideoElement(data.id); delete peers[data.id]; }
-    });
-    async function createPeer(userId, username, isInitiator) {
-      if (peers[userId]) return peers[userId];
-      const peer = new RTCPeerConnection(config); peer.username = username;
-      if (localStream) localStream.getTracks().forEach(t => peer.addTrack(t, localStream));
-      peer.ontrack = (event) => { const [track] = event.tracks; addVideoElement(username || userId, new MediaStream([track]), false); };
-      peer.onicecandidate = (event) => { if (event.candidate) socket.emit('iceCandidate', { targetId: userId, candidate: event.candidate }); };
-      peer.onconnectionstatechange = () => {
-        if (peer.connectionState === 'connected') addSystemMessage('Connected to ' + (username || userId));
-        else if (peer.connectionState === 'disconnected' || peer.connectionState === 'failed') { removeVideoElement(userId); delete peers[userId]; }
-      };
-      peers[userId] = peer;
-      if (isInitiator) { try { const offer = await peer.createOffer(); await peer.setLocalDescription(offer); socket.emit('offer', { targetId: userId, offer: offer, senderId: socket.id, senderName: myUsername }); } catch (err) { console.error(err); delete peers[userId]; } }
-      return peer;
-    }
-    function addVideoElement(userId, stream, isLocal) {
-      removeEmptyState(); let c = document.getElementById('video-' + userId); if (c) return;
-      c = document.createElement('div'); c.className = 'video-card'; c.id = 'video-' + userId;
-      const v = document.createElement('video'); v.srcObject = stream; v.autoplay = true; v.playsInline = true; if (isLocal) v.muted = true;
-      const l = document.createElement('div'); l.className = 'video-label'; l.textContent = isLocal ? 'You' : userId;
-      c.appendChild(v); c.appendChild(l); videoStage.appendChild(c);
-    }
-    function addPlaceholderElement(userId) {
-      removeEmptyState(); let c = document.getElementById('video-' + userId); if (c) return;
-      c = document.createElement('div'); c.className = 'video-card'; c.id = 'video-' + userId;
-      const placeholder = document.createElement('div');
-      placeholder.style.cssText = 'width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--deep);color:var(--sage);font-size:1.2rem;';
-      placeholder.textContent = '📷 Camera off';
-      const l = document.createElement('div'); l.className = 'video-label'; l.textContent = 'You';
-      c.appendChild(placeholder); c.appendChild(l); videoStage.appendChild(c);
-    }
-    function removeVideoElement(userId) {
-      const c = document.getElementById('video-' + userId);
-      if (c) { c.remove(); if (videoStage.children.length === 0) videoStage.innerHTML = '<div class="empty-state">No active connections.<br>Create or join a room to begin.</div>'; }
-    }
-    function appendChatUI(sender, text, isMine) {
-      const d = document.createElement('div'); d.className = 'msg ' + (isMine ? 'mine' : 'other');
-      d.innerHTML = '<span class="sender">' + (isMine ? 'You' : sender) + '</span>' + text;
-      chatMessages.appendChild(d); chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-    function addSystemMessage(text) {
-      const d = document.createElement('div'); d.className = 'msg other'; d.style.fontStyle = 'italic'; d.style.opacity = '0.7'; d.textContent = text;
-      chatMessages.appendChild(d); chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-    function removeEmptyState() { const e = videoStage.querySelector('.empty-state'); if (e) e.remove(); }
-    function updateMediaButtons() {
-      toggleVideoBtn.textContent = 'Camera: ' + (isVideoOn ? 'On' : 'Off');
-      toggleAudioBtn.textContent = 'Mic: ' + (isAudioOn ? 'On' : 'Off');
-      toggleVideoBtn.classList.toggle('active', isVideoOn); toggleAudioBtn.classList.toggle('active', isAudioOn);
-    }
-  </script>
-</body>
-</html>
+
+    // ==================== TOAST ====================
+    function showToast(message, type = '') {
+      const toast =
